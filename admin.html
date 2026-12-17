@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dispatcher Console — CityBusTracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Dispatcher &amp; GPS Simulator Console</h1>
+    <p class="muted">
+        Seed sample routes into Amazon DynamoDB or send a simulated real-time GPS ping.
+        Pings within <strong>{{ alert_radius_km }} km</strong> of a stop or marked <strong>Delayed</strong>
+        automatically publish an Amazon SNS alert.
+    </p>
+
+    <form method="POST" action="{{ url_for('admin_console') }}" style="margin-top:1rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="action" value="seed_sample_routes" />
+        <button type="submit" class="btn btn-secondary">Seed Sample Routes (104, 22B, 08)</button>
+    </form>
+</section>
+
+<div class="grid">
+    <section class="card">
+        <h2>Send Real-Time GPS Ping</h2>
+        <form method="POST" action="{{ url_for('admin_console') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="action" value="simulate_gps" />
+
+            <div class="form-group">
+                <label for="sim_route_id">Bus Route</label>
+                <select id="sim_route_id" name="route_id" required>
+                    <option value="">-- Select route --</option>
+                    {% for r in routes %}
+                    <option value="{{ r.route_id }}">Route {{ r.route_id }} ({{ r.route_name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bus_id">Bus ID</label>
+                <input type="text" id="bus_id" name="bus_id" value="BUS-104A" required />
+            </div>
+
+            <div class="form-group">
+                <label for="lat">Latitude</label>
+                <input type="number" step="0.000001" id="lat" name="lat" value="40.7132" required />
+            </div>
+
+            <div class="form-group">
+                <label for="lng">Longitude</label>
+                <input type="number" step="0.000001" id="lng" name="lng" value="-74.0058" required />
+            </div>
+
+            <div class="form-group">
+                <label for="speed_kmh">Speed (km/h)</label>
+                <input type="number" step="0.1" id="speed_kmh" name="speed_kmh" value="24.5" required />
+            </div>
+
+            <div class="form-group">
+                <label for="status">Reported Status</label>
+                <select id="status" name="status">
+                    <option value="On Time">On Time (auto-switches to Approaching if near stop)</option>
+                    <option value="Delayed">Delayed (always triggers SNS alert)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" style="width:100%;">Submit GPS Update</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>External REST API Usage</h2>
+        <p class="muted" style="margin-bottom:0.75rem;">
+            GPS hardware or IoT simulators can send JSON directly to <code>POST /api/gps</code> with your
+            <code>X-API-Key</code> header:
+        </p>
+        <pre
+            style="background:#0f172a; color:#e2e8f0; padding:0.9rem; border-radius:8px; overflow-x:auto; font-size:0.82rem;">curl -X POST http://YOUR_EC2_IP:5000/api/gps \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_GPS_API_KEY" \
+  -d '{
+    "route_id": "104",
+    "bus_id": "BUS-104A",
+    "lat": 40.7132,
+    "lng": -74.0058,
+    "speed_kmh": 26,
+    "status": "On Time"
+  }'</pre>
+    </section>
+</div>
+
+<script>
+    // Auto-fill sample coordinates when dispatcher switches route in the simulator
+    (function () {
+        var coords = {
+            "104": { bus: "BUS-104A", lat: "40.7132", lng: "-74.0058" },
+            "22B": { bus: "BUS-22B1", lat: "40.7310", lng: "-73.9862" },
+            "08": { bus: "BUS-08C", lat: "40.7040", lng: "-74.0165" }
+        };
+        var sel = document.getElementById("sim_route_id");
+        if (!sel) return;
+        sel.addEventListener("change", function () {
+            var c = coords[sel.value];
+            if (c) {
+                document.getElementById("bus_id").value = c.bus;
+                document.getElementById("lat").value = c.lat;
+                document.getElementById("lng").value = c.lng;
+            }
+        });
+    })();
+</script>
+{% endblock %}

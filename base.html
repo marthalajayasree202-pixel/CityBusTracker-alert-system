@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}CityBusTracker — Real-Time Bus &amp; SNS Alerts{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --navy: #0f172a;
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --ok-bg: #dcfce7;
+            --ok-text: #166534;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+            --err-bg: #fee2e2;
+            --err-text: #991b1b;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin-inline: auto;
+        }
+
+        header {
+            background: var(--navy);
+            color: #ffffff;
+            padding-block: 0.9rem;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .brand span {
+            color: #38bdf8;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a,
+        .nav-links button {
+            color: #e2e8f0;
+            font-size: 0.93rem;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links button:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        main {
+            padding-block: 2rem 3rem;
+            min-height: 76vh;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.4rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            margin-bottom: 1.25rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.15rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            color: var(--navy);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+            color: var(--navy);
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.1rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.93rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            text-decoration: none;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .pill-ok {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .pill-warn {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .pill-err {
+            background: var(--err-bg);
+            color: var(--err-text);
+        }
+
+        .flash {
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 0.93rem;
+        }
+
+        .flash-success {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border: 1px solid #86efac;
+        }
+
+        .flash-error {
+            background: var(--err-bg);
+            color: var(--err-text);
+            border: 1px solid #fca5a5;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.35rem;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.62rem 0.8rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            background: #ffffff;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #bae6fd;
+            border-color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        footer {
+            background: var(--navy);
+            color: #94a3b8;
+            text-align: center;
+            padding-block: 1.25rem;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 640px) {
+
+            th,
+            td {
+                padding: 0.5rem 0.4rem;
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container nav">
+            <a class="brand" href="{{ url_for('index') }}">CityBus<span>Tracker</span></a>
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="{{ url_for('index') }}">Live Routes</a>
+                {% if current_user %}
+                <a href="{{ url_for('dashboard') }}">My Alerts</a>
+                {% if current_user.role == 'dispatcher' %}
+                <a href="{{ url_for('admin_console') }}">Dispatcher Console</a>
+                {% endif %}
+                <form method="POST" action="{{ url_for('logout') }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit">Logout ({{ current_user.full_name }})</button>
+                </form>
+                {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash flash-{{ 'error' if category == 'error' else 'success' }}" role="status">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            CityBusTracker &bull; Powered by Flask, Amazon DynamoDB, Amazon SNS &amp; Amazon EC2
+        </div>
+    </footer>
+</body>
+
+</html>

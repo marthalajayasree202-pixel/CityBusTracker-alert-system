@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Register — CityBusTracker{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px; margin-inline:auto;">
+    <h1>Create an Account</h1>
+    <p class="muted" style="margin-bottom:1.25rem;">
+        Your password is securely hashed with PBKDF2-SHA256 before being stored in Amazon DynamoDB.
+    </p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" required minlength="2" placeholder="Alex Rivera" />
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address (used for SNS Alerts)</label>
+            <input type="email" id="email" name="email" required placeholder="alex@example.com" />
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password (minimum 8 characters)</label>
+            <input type="password" id="password" name="password" required minlength="8" />
+        </div>
+
+        <div class="form-group">
+            <label for="role">Account Role</label>
+            <select id="role" name="role">
+                <option value="commuter" selected>Commuter (Track buses &amp; receive SNS email alerts)</option>
+                <option value="dispatcher">Dispatcher (Seed routes &amp; simulate GPS pings)</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn" style="width:100%;">Register</button>
+    </form>
+
+    <p class="muted" style="margin-top:1rem;">
+        Already have an account? <a href="{{ url_for('login') }}">Log in here</a>.
+    </p>
+</div>
+{% endblock %}

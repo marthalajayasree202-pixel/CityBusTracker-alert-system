@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Alerts Dashboard — CityBusTracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Commuter Alert Dashboard</h1>
+    <p class="muted">
+        Signed in as <strong>{{ current_user.email }}</strong>. Subscribe to a city bus route to receive
+        Amazon SNS email notifications when a bus is approaching your stop or delayed.
+    </p>
+    {% if not sns_configured %}
+    <div class="flash flash-error" style="margin-top:0.9rem;">
+        SNS_TOPIC_ARN is not configured in environment variables yet. Subscriptions require a valid SNS Topic ARN.
+    </div>
+    {% endif %}
+</section>
+
+{% if aws_error %}
+<div class="flash flash-error">{{ aws_error }}</div>
+{% endif %}
+
+<div class="grid">
+    <!-- Subscribe Form -->
+    <section class="card">
+        <h2>Subscribe to Route Alerts</h2>
+        <p class="muted" style="margin-bottom:1rem;">
+            Important: After clicking <strong>Subscribe via SNS</strong>, Amazon SNS sends a confirmation email
+            to <strong>{{ current_user.email }}</strong>. You must click <em>Confirm subscription</em> in that
+            email before alerts will be delivered.
+        </p>
+
+        <form method="POST" action="{{ url_for('subscribe') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="form-group">
+                <label for="route_id">Select Bus Route</label>
+                <select id="route_id" name="route_id" required>
+                    <option value="">-- Choose a route --</option>
+                    {% for r in routes %}
+                    <option value="{{ r.route_id }}">Route {{ r.route_id }} &mdash; {{ r.route_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn" style="width:100%;">Subscribe via Amazon SNS</button>
+        </form>
+    </section>
+
+    <!-- Active Subscriptions -->
+    <section class="card">
+        <h2>My Subscribed Routes</h2>
+        {% if subscriptions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Route</th>
+                    <th>SNS Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subscriptions %}
+                <tr>
+                    <td><strong>Route {{ sub.route_id }}</strong></td>
+                    <td><span class="pill pill-warn">{{ sub.status }}</span></td>
+                    <td>
+                        <form method="POST" action="{{ url_for('unsubscribe') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="route_id" value="{{ sub.route_id }}" />
+                            <button type="submit" class="btn btn-danger"
+                                style="padding:0.35rem 0.7rem; font-size:0.82rem;">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted" style="margin-top:0.75rem;">
+            You have no active route subscriptions yet.
+        </p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

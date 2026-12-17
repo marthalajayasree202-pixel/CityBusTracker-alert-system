@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Route {{ route_id }} History — CityBusTracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+            <h1>Route {{ route_id }} &mdash; GPS Tracking History</h1>
+            {% if route_info %}
+            <p class="muted">{{ route_info.route_name }} &bull; Latest Stop: {{ route_info.nearest_stop }}</p>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">&larr; Back to Live Routes</a>
+    </div>
+</section>
+
+{% if aws_error %}
+<div class="flash flash-error">{{ aws_error }}</div>
+{% endif %}
+
+<section class="card">
+    {% if history %}
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Recorded At (UTC)</th>
+                    <th>Bus ID</th>
+                    <th>Coordinates (Lat, Lng)</th>
+                    <th>Nearest Stop</th>
+                    <th>Distance</th>
+                    <th>Speed</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.recorded_at }}</td>
+                    <td><strong>{{ item.bus_id }}</strong></td>
+                    <td>{{ item.lat }}, {{ item.lng }}</td>
+                    <td>{{ item.nearest_stop_name }}</td>
+                    <td>{{ item.distance_km }} km</td>
+                    <td>{{ item.speed_kmh }} km/h</td>
+                    <td>
+                        {% if item.status == 'Delayed' %}
+                        <span class="pill pill-err">Delayed</span>
+                        {% elif item.status == 'Approaching' %}
+                        <span class="pill pill-warn">Approaching</span>
+                        {% else %}
+                        <span class="pill pill-ok">{{ item.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if next_key %}
+    <div style="margin-top:1rem;">
+        <a href="{{ url_for('bus_history', route_id=route_id, next_key=next_key) }}" class="btn">
+            Load Older Records &rarr;
+        </a>
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="muted">No GPS tracking history recorded for Route {{ route_id }} yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

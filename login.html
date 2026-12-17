@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login — CityBusTracker{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px; margin-inline:auto;">
+    <h1>Login</h1>
+    <p class="muted" style="margin-bottom:1.25rem;">
+        Sign in to manage your route subscriptions or open the dispatcher console.
+    </p>
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="alex@example.com" />
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
+        </div>
+
+        <button type="submit" class="btn" style="width:100%;">Log In</button>
+    </form>
+
+    <p class="muted" style="margin-top:1rem;">
+        New to CityBusTracker? <a href="{{ url_for('register') }}">Create an account</a>.
+    </p>
+</div>
+{% endblock %}

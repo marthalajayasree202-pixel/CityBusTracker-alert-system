@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Live Bus Routes — CityBusTracker{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Real-Time City Bus Tracker</h1>
+    <p class="muted">
+        Check live bus locations, nearest calculated stop, and route status. Log in to subscribe to
+        instant Amazon SNS email alerts when your bus is approaching or delayed.
+    </p>
+
+    <form method="GET" action="{{ url_for('index') }}"
+        style="display:flex; gap:0.65rem; margin-top:1rem; flex-wrap:wrap;">
+        <label for="q" style="position:absolute;left:-9999px;">Search route or stop</label>
+        <input type="text" id="q" name="q" value="{{ search_query }}"
+            placeholder="Search by route # (104), name (Express), or nearest stop..."
+            style="flex:1; min-width:220px;" />
+        <button type="submit" class="btn">Search Routes</button>
+        {% if search_query %}
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+{% if aws_error %}
+<div class="flash flash-error">{{ aws_error }}</div>
+{% endif %}
+
+{% if routes %}
+<div class="grid">
+    {% for r in routes %}
+    <article class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong>Route {{ r.route_id }}</strong>
+            {% if r.status == 'Delayed' %}
+            <span class="pill pill-err">Delayed</span>
+            {% elif r.status == 'Approaching' %}
+            <span class="pill pill-warn">Approaching</span>
+            {% else %}
+            <span class="pill pill-ok">{{ r.status or 'On Time' }}</span>
+            {% endif %}
+        </div>
+        <h2>{{ r.route_name }}</h2>
+        <p class="muted"><strong>Bus ID:</strong> {{ r.latest_bus_id or 'N/A' }}</p>
+        <p class="muted"><strong>Nearest Stop:</strong> {{ r.nearest_stop or 'Pending GPS' }}</p>
+        <p class="muted"><strong>Distance to Stop:</strong> {{ r.distance_km or '0' }} km</p>
+        <p class="muted"><strong>Last Updated (UTC):</strong> {{ r.last_updated or 'N/A' }}</p>
+
+        <div style="margin-top:1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a href="{{ url_for('bus_history', route_id=r.route_id) }}" class="btn btn-secondary">
+                Tracking History
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                Set Email Alert
+            </a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <h2>No routes found</h2>
+    <p class="muted">
+        If you just deployed the app, log in as a <strong>Dispatcher</strong> and click
+        <em>Seed Sample Routes</em> in the Dispatcher Console (or run <code>flask --app app seed-routes</code>).
+    </p>
+</div>
+{% endif %}
+{% endblock %}
