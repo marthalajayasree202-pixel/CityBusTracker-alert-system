@@ -1,0 +1,21 @@
+# Environment variables (never commit real secrets)
+.env
+.env.local
+
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local logs & test artifacts
+*.log
+.pytest_cache/
